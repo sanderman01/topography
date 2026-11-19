@@ -16,7 +16,7 @@ Model, world and export batch contracts remain future work.
 - Introduce a trait, crate, service, or generalized workflow layer when a concrete
   implementation needs it. The first acquisition milestone needs one numeric DEM
   provider and manual import; both should produce the same validated source
-  contract. See the [design overview](../design/design-overview.md).
+  contract. See the [design overview](../design-record/design-record.md).
 
 ## Validate configuration at the boundary
 

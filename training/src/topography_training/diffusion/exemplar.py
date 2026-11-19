@@ -158,7 +158,7 @@ def find(release: Path) -> list[dict]:
 
 
 def write_catalog(entries: list[dict], release: Path, out: Path) -> None:
-    lines = ["# Real exemplars for held hero landforms (docs/plans/biome-forms-v1.md), found by",
+    lines = ["# Real exemplars for held hero landforms (docs/design-record/sources-and-models.md), found by",
              "# `python -m topography_training.diffusion.exemplar find`; positions are 128 m cells",
              "# of the region (row 0 north). Review by eye before relying on an entry.",
              "schema_version = 1", f'release = "{release}"', ""]

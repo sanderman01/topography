@@ -1,7 +1,7 @@
 # Fujion: brief
 
 Owner's brief for a 32 km island world, agreed in an interview on 2026-10-03.
-Step 1 of the [layout spec process](../../../docs/plans/world-layout-spec-v1.md);
+Step 1 of the [layout spec process](../../../docs/design-record/sources-and-models.md);
 the placed layout is [layout.toml](layout.toml), summarised in [layout.md](layout.md).
 
 ## Purpose

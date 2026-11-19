@@ -14,7 +14,7 @@ excluded tile retain their existing decisions. Gameplay tolerances remain unset.
 ## Scope and execution
 
 The owner's exact response **“continue”** approved the
-[bounded fitting proposal](../plans/scalar-codec-fit-pilot-v1.md) and readiness
+[bounded fitting proposal](../design-record/sources-and-models.md) and readiness
 for that run. A new `representation_fit_only` child release was published before
 optimizer updates. Its evaluation parent remains unchanged and evaluation-only.
 See the [workflow and contracts](../workflows/scalar-codec-fitting.md).

@@ -19,10 +19,10 @@ Updated 2026-10-11. Follow the [master plan](plans/terrain-design-master-plan.md
 - **1 m diffusion pilot:** release `diffusion-v8` (132 tiles, all twelve
   classes); runs 1–4 on a 32 m coarse surface, run 4 passed the blind review.
   It ignored the local shape (same-seed outputs of different windows correlated
-  0.99) and became cascade level L4. See the [diffusion plan](plans/terrain-diffusion-v1.md).
+  0.99) and became cascade level L4. See the [diffusion plan](design-record/sources-and-models.md).
 - **Caldera island sketch (2026-09-29):** a 32 km world on a procedural 32 m
   base was rejected: large landforms looked hand-drawn. This led to the cascade.
-- **[Terrain cascade](plans/terrain-cascade-v1.md)** ([workflow](workflows/terrain-cascade.md)):
+- **[Terrain cascade](design-record/sources-and-models.md)** ([workflow](workflows/terrain-cascade.md)):
   - Context regions: 64 of 74 GLO-30 regions accepted, with a GEBCO seabed
     (release `context-v2`); 36 lidar regions averaged to 4 m accepted (`lidar-v1`).
   - First models, all passing blind review: L1 128 m (run 2, 7/7), L2 32 m (run 2,
@@ -33,7 +33,7 @@ Updated 2026-10-11. Follow the [master plan](plans/terrain-design-master-plan.md
   - `cascade_chain`: L1 → L2 → L3 from an authored layout or a real region, with
     drainage, lakes, tarns and streams by terrain class.
   - `cascade_l4`: banded, resumable 1 m generation with memory-mapped output.
-- **[Class conditioning](plans/class-conditioning-v1.md)** (2026-10-03 to 10-05): all
+- **[Class conditioning](design-record/sources-and-models.md)** (2026-10-03 to 10-05): all
   four models had ignored the terrain class. Class gates (recognition and per-class
   roughness with the coarse input hidden), class embedding, balanced and mixed-class
   windows, coarse dropout and blur fixed that. Releases `context-v5` (all 127 GLO-30
@@ -42,7 +42,7 @@ Updated 2026-10-11. Follow the [master plan](plans/terrain-design-master-plan.md
   render to L0 with `topography world layout`, with an overview, reachability check
   and reference sheet (`layout.py`). The layout is then painted in GIMP (`paint.py`:
   `export`, `import`, `relabel`, `transplant`, `roughen`); the map border is sea.
-- **[Biome forms](plans/biome-forms-v1.md)** (2026-10-07 to 10-11), from the
+- **[Biome forms](design-record/sources-and-models.md)** (2026-10-07 to 10-11), from the
   [2026-10-07 expert review](reports/expert-review-2026-10-07.md):
   - legend v3: 18 classes with subclasses (layered canyons, cone karst, drowned karst,
     crest-train dunes, cinder cones, plain), per-cell glacier and plain labels;

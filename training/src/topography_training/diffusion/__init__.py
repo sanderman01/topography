@@ -1,4 +1,4 @@
-"""Pixel-space residual terrain diffusion (see docs/plans/terrain-diffusion-v1.md).
+"""Pixel-space residual terrain diffusion (see docs/design-record/sources-and-models.md).
 
 Imports have no GPU, download or filesystem side effects.
 """

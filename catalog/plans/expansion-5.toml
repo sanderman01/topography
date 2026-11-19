@@ -1,5 +1,5 @@
 # Library expansion batch 5: 1 m tiles toward 15 per class for the L4 class retraining
-# (docs/plans/class-conditioning-v1.md). Areas sit inside lidar regions that built,
+# (docs/design-record/sources-and-models.md). Areas sit inside lidar regions that built,
 # so public 1 m coverage is known.
 schema_version = 1
 crop_cells = 2048

@@ -3,7 +3,7 @@
 This experiment tests reconstruction through one public pretrained image VAE,
 before any LoRA training. It consumes a completed Rust numeric run, reuses scalar
 Float32 loading and physical error metrics, and never promotes a model or terrain.
-See the [experiment plan](../plans/image-codec-pilot-v1.md).
+See the [experiment plan](../design-record/sources-and-models.md).
 
 ## Isolated CPU environment
 

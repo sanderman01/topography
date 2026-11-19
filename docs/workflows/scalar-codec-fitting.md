@@ -1,7 +1,7 @@
 # Bounded scalar-codec fitting
 
 This is one diagnostic reconstruction trial under the
-[approved scope](../plans/scalar-codec-fit-pilot-v1.md). It reuses the CPU environment
+[approved scope](../design-record/sources-and-models.md). It reuses the CPU environment
 from the [image-codec workflow](image-codec-evaluation.md); no new dependencies,
 downloads or GPU runtime are required. Production training, diffusion, promotion
 and resume are outside this consumer's scope.

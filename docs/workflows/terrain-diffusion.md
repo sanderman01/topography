@@ -1,6 +1,6 @@
 # Terrain diffusion workflow
 
-Implements the [terrain diffusion pilot](../plans/terrain-diffusion-v1.md). Set up
+Implements the [terrain diffusion pilot](../design-record/sources-and-models.md). Set up
 the GPU environment as described in [training/README.md](../../training/README.md#terrain-diffusion).
 `PY` below is `data/models/diffusion-env-v1/.venv/bin/python`.
 
@@ -87,7 +87,7 @@ moisture. It uses a local metric CRS and no source data. A 32 km sketch takes
 under a minute on CPU and writes about 4 GB, mostly 1 m masks.
 
 Use a sketch for layout experiments only. As a base surface its landforms read
-as brush strokes (rejected 2026-09-29); the [terrain cascade](../plans/terrain-cascade-v1.md)
+as brush strokes (rejected 2026-09-29); the [terrain cascade](../design-record/sources-and-models.md)
 plans real-data levels above 1 m instead.
 
 `world preview` interpolates any world input's 32 m surface to a few metres and

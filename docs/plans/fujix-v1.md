@@ -12,7 +12,7 @@ worlds. Sub-project 5: the chain runs from the collage and the central and Grand
 checks pass (section 5); L3 runs in bands and both levels skip deep-sea windows, so the
 full run fits this machine and waits for the owner's go. Fujix is a new
 64 km world that replaces Fujion (32 km) as the game's map. It follows the
-[layout spec process](world-layout-spec-v1.md), except that the agent authors the layout as
+[layout spec process](../design-record/sources-and-models.md), except that the agent authors the layout as
 a collage of real DEMs and the owner neither writes nor paints it.
 
 ## Why
@@ -170,7 +170,7 @@ across 64 km is 4.3 billion cells. Its cascade water functions are retired; only
 ## 3. Grand Canyon subclass and dithered borders
 
 - New subclass 19, key `grand_canyon`, parent 13. It trains only on Grand Canyon cells
-  labelled canyon (57% of the region per [biome forms](biome-forms-v1.md)), from GLO-30,
+  labelled canyon (57% of the region per [biome forms](../design-record/sources-and-models.md)), from GLO-30,
   lidar and 1 m tiles, with one reach held out for the geographic split. Class 13 keeps its
   five canyons. Fujix's 32 m surface is real Grand Canyon, so only L3 and L4 need the class.
   If there is too little data to pass the gates, more public Grand Canyon tiles are acquired.
@@ -178,7 +178,7 @@ across 64 km is 4.3 billion cells. Its cascade water functions are retired; only
   Training applies the same blue-noise dither, with random band widths, across the natural
   borders in the per-cell labels, such as canyon and plateau. The models then see at training
   time the input that fujix gives them.
-- Gates, per [class conditioning](class-conditioning-v1.md): swap `grand_canyon` against 13 and
+- Gates, per [class conditioning](../design-record/sources-and-models.md): swap `grand_canyon` against 13 and
   against plain ground, and a dithered border against a hard one, at L3 and L4. Review on fujix
   as well as on held-out real tiles.
 

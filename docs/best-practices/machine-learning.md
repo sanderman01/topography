@@ -31,7 +31,7 @@ feasibility before committing to a diffusion architecture or a large training ru
 A conditioning input the model can ignore will be ignored when another input already
 predicts the target. On 2026-10-03 all four cascade levels were found to ignore the
 terrain class entirely, after passing every blind review; see
-[class conditioning](../plans/class-conditioning-v1.md).
+[class conditioning](../design-record/sources-and-models.md).
 
 - Coarse elevation and terrain class are the two most important inputs at every
   level. A terrain model must behave differently per class: class-typical forms

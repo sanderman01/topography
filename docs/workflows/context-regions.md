@@ -1,7 +1,7 @@
 # GLO-30 context regions
 
 Context regions are the training data for the coarse levels of the
-[terrain cascade](../plans/terrain-cascade-v1.md) (L1 at 128 m, L2 at 32 m). Each
+[terrain cascade](../design-record/sources-and-models.md) (L1 at 128 m, L2 at 32 m). Each
 region is a square of real terrain, 49,152 m across by default, at 32 m in the local
 UTM zone, with game cover and a terrain class label.
 
@@ -79,7 +79,7 @@ their digests and the votes file. Whole regions are held out for validation: one
 class with at least six accepted regions and two per class with eight or more, picked
 by a stable hash of the id. `context-regions-v2.toml` and `lidar-regions-v2.toml` add
 regions toward the per-class targets of the
-[class conditioning plan](../plans/class-conditioning-v1.md); build them into the
+[class conditioning plan](../design-record/sources-and-models.md); build them into the
 same regions directories. `--include-unreviewed` also releases regions without a vote
 (rejected ones never), marking each region's `review` as `yes` or `unreviewed`; it
 records no acceptance.

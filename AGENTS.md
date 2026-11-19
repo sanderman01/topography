@@ -87,7 +87,7 @@ exists. Consult upstream documentation for the versions actually selected.
   are the most important inputs at every level; prove each input changes the output
   with a swap test at every checkpoint, and review on invented and painted inputs,
   not only real held-out ones. A good loss or blind review does not show this. See
-  [class conditioning](docs/plans/class-conditioning-v1.md).
+  [class gates](docs/workflows/terrain-cascade.md#class-gates).
 - Keep the 16 GB VRAM ceiling. Establish real-terrain and numeric-precision
   baselines before expensive model work; curated patches and blending remain a
   supported fallback if diffusion fails its feasibility gate.

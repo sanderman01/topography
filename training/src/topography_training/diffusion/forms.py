@@ -1,4 +1,4 @@
-"""Form channels: per-cell shape descriptors of terrain (docs/plans/biome-forms-v1.md).
+"""Form channels: per-cell shape descriptors of terrain (docs/design-record/sources-and-models.md).
 
 The 2026-10-07 review found that generated biomes match real roughness but not real
 shape: too few flats, peaks and narrow hollows, and texture with no direction. Form

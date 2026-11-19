@@ -291,14 +291,14 @@ two of owner votes before the next full-world L3/L4 run.
 
 ## Proposed changes to plans and docs
 
-- **[Class conditioning plan](../plans/class-conditioning-v1.md):**
+- **[Class conditioning plan](../design-record/sources-and-models.md):**
   - Add these findings.
   - Make form gates replace sd-only gates.
   - Replace fallback 1 (roughness channel) with form channels.
   - Add per-cell labels and subclasses.
   - Update the outdated Data table to `context-v5`, `lidar-v3` and `diffusion-v9`
     counts.
-- **[Terrain cascade plan](../plans/terrain-cascade-v1.md):**
+- **[Terrain cascade plan](../design-record/sources-and-models.md):**
   - Give the level responsibilities: L1 owns forms from 200 m to 2 km.
   - Change L1 to local windows.
   - Add the exemplar hold.
@@ -307,7 +307,7 @@ two of owner votes before the next full-world L3/L4 run.
 - **Label legend:** a `terrain-v3` legend and GIMP palette with the subclasses and the
   background class. The [master plan](../plans/terrain-design-master-plan.md) class
   list should follow it.
-- **[World layout spec](../plans/world-layout-spec-v1.md) and paint README:**
+- **[World layout spec](../design-record/sources-and-models.md) and paint README:**
   - Paint subclasses.
   - Make drowned karst a shallow painted seabed with relief.
   - Paint a summit crater with the 4b subclass rather than a height dent alone.

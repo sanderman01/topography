@@ -17,7 +17,7 @@ tiles remain accepted, and the earlier rejected tile stays excluded.
 The owner answered “Continue” to the bounded CPU readiness request. We ran
 `stabilityai/sd-vae-ft-mse` revision `31f26fdeee1355a5c34592e401dd41e45d25a493`, using
 the public safetensors file with its pinned provider checksum. See the
-[plan](../plans/image-codec-pilot-v1.md) and [reproducible workflow](../workflows/image-codec-evaluation.md).
+[plan](../design-record/sources-and-models.md) and [reproducible workflow](../workflows/image-codec-evaluation.md).
 Model weights, configuration and model card are retained locally.
 
 Each source supplied its fixed central 256² window, 128 m square at native 0.5 m
@@ -95,7 +95,7 @@ independent deadline if its supervisor is forcibly lost.
 - `data/models/sd-vae-ft-mse-31f26fde/`: verified public model/configuration/card.
 - `data/models/codec-environment-v1/.venv/`: isolated CPU environment.
 
-The [next proposed model trial](../plans/scalar-codec-fit-pilot-v1.md) handles scalar
+The [next proposed model trial](../design-record/sources-and-models.md) handles scalar
 heights directly with a bounded training/evaluation budget. The current dataset release permits numeric evaluation
 only; model fitting requires a separately scoped release and workload readiness.
 Keep the real-terrain patch/blending baseline available so model work cannot

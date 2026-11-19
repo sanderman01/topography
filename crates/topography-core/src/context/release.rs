@@ -110,7 +110,7 @@ pub fn build_release(
     }
     // Validation regions per well-covered class, chosen by a stable hash of their ids:
     // two where a class has VALIDATION_TWO_FROM or more regions, so class gates can test
-    // it on more than one place (docs/plans/class-conditioning-v1.md). Regions within
+    // it on more than one place (docs/design-record/sources-and-models.md). Regions within
     // SPLIT_BUFFER_M of each other form a cluster that stays on one side of the split:
     // isolated regions are preferred, and a chosen clustered one takes its cluster along.
     ensure(min_per_class >= 2, "min-per-class must be at least 2")?;

@@ -1,4 +1,4 @@
-"""Class gates for a cascade run (see docs/plans/class-conditioning-v1.md).
+"""Class gates for a cascade run (see docs/design-record/sources-and-models.md).
 
 python -m topography_training.diffusion.class_gates --run-dir <dir> --out <new-dir> [options]
 

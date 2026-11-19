@@ -26,7 +26,7 @@ internal batch boundary, not a way to bypass catalog/source-admission checks.
 See the [workflow](../docs/workflows/numeric-evaluation.md),
 [v1 contracts](../schemas/numeric-evaluation-v1.md),
 [v2 surface-cover contracts](../schemas/numeric-evaluation-v2.md), and the
-[implementation plan](../docs/plans/numeric-evaluation-v1.md).
+[implementation plan](../docs/design-record/sources-and-models.md).
 Model jobs keep the 16 GB VRAM ceiling. Metric results do not approve a model or
 generated terrain; blind human review does.
 

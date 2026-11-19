@@ -14,7 +14,7 @@ DEFAULT_ARCH = {
     "layers_per_block": 2,
     "attention_levels": 2,
     # Class shares of each window, through learned vectors, added to the timestep
-    # embedding so the class reaches every block (docs/plans/class-conditioning-v1.md).
+    # embedding so the class reaches every block (docs/design-record/sources-and-models.md).
     "class_embedding": False,
     # Timestep and class embedding scale and shift every norm (AdaGN, as in ADM) instead
     # of adding a bias; a stronger path for the class.

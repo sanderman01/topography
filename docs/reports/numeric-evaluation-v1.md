@@ -65,7 +65,7 @@ acceptance of a model or generated terrain.
 
 ## Next experiment
 
-Follow the [bounded image-codec plan](../plans/image-codec-pilot-v1.md) to test
+Follow the [bounded image-codec plan](../design-record/sources-and-models.md) to test
 a public pretrained image autoencoder's reconstruction before investing in
 LoRA training. The scalar loader is now available; the learned compression path
 remains unevaluated. Use a small deterministic CPU experiment and the same

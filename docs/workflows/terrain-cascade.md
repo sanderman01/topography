@@ -1,6 +1,6 @@
 # Terrain cascade workflow
 
-Implements the [terrain cascade](../plans/terrain-cascade-v1.md): L1 (128 m) →
+Implements the [terrain cascade](../design-record/sources-and-models.md): L1 (128 m) →
 L2 (32 m) → L3 (4 m) → L4 (1 m), each a residual diffusion model over the level
 above. `P` below is `data/models/diffusion-env-v1/.venv/bin/python` (set up as in
 [training/README.md](../../training/README.md#terrain-diffusion)). Training and
@@ -51,7 +51,7 @@ $P -m topography_training.diffusion.cascade_eval --run-dir data/models/cascade-l
 ```
 
 L4 run 7 peaks at about 9 GB of VRAM. `class_gates` checks that the class matters
-([gates](../plans/class-conditioning-v1.md#gates)). Generated residuals of validation
+([class gates](#class-gates)). Generated residuals of validation
 regions must be recognised as their class, and their per-class roughness must follow
 the real ranking with the coarse input hidden. It writes `gates.json` and a class grid
 hillshade, and exits 1 when a gate fails.
@@ -73,7 +73,7 @@ class-balanced by region, `--mix` joins two classes in a share of windows, and
 the detail.
 
 Runs started after 2026-10-07 use terrain legend v3 (`catalog/labels/terrain-v3.toml`,
-[biome forms](../plans/biome-forms-v1.md)): 19 class channels (20 from L3 run 5 and L4
+[biome forms](../design-record/sources-and-models.md)): 19 class channels (20 from L3 run 5 and L4
 run 8, with class 19), sources relabelled to
 subclasses by `catalog/labels/subclasses-v1.toml` (for example Zion and
 Canyonlands as layered canyons), ice cells as glaciers and quiet ground as plain, per
@@ -86,6 +86,27 @@ share and texture direction. Training takes them from the truth (dropped for
 `--form-dropout`, default 25%, of windows); generation takes them from the run's per-class
 table, with dune direction from the layout's wind. L1 can train on `--crop 128`, so
 the chain samples it in overlapping local windows.
+
+### Class gates
+
+Each run is checked automatically before any owner review. A failed gate stops the level;
+a good blind review does not override it.
+
+1. **Class swap.** Fixed coarse windows from invented and real inputs, every class with the
+   same seed. The mean correlation between classes must be below the same-class,
+   other-seed correlation, and residual statistics (slope distribution, curvature, relief
+   spectrum) must differ by class.
+2. **Roughness.** Generated per-class residual roughness must follow the real per-class
+   ranking (rank correlation 0.7), with the coarse input shown and hidden. Correlation alone
+   is blind to amplitude.
+3. **Recognition.** A simple classifier trained on real held-out patches (slope histogram,
+   curvature, spectrum, relief) must recognise generated patches as their requested class at
+   no less than about 70% of its accuracy on real patches, with a confusion matrix per level.
+4. **Invented inputs.** Reviews include painted or invented coarse inputs and a class grid
+   (one input in several classes side by side) for an owner Yes/No.
+5. **The other inputs.** The swap test is repeated for water, snow/ice, vegetation and
+   landmark channels where the level has them.
+6. **Grand Canyon and dithered borders**, below.
 
 ### Grand Canyon and dithered borders (fujix)
 
@@ -171,7 +192,7 @@ L4 run 5: 0.29).
 
 ## Authoring a layout
 
-A world starts from a written layout ([layout spec](../plans/world-layout-spec-v1.md);
+A world starts from a written layout ([layout spec](../design-record/sources-and-models.md);
 Fujion is the example in `configs/layouts/fujion/`): `brief.md` from the owner,
 `layout.toml` and its `layout.md` summary from the agent. Render it to L0 (128 m class
 map, height envelope and feature lines) and check it:
@@ -611,8 +632,8 @@ basin without a receiver, found by the whole-map run). Two bands against one dif
 on average over the 16 km square, the same near the seam as elsewhere. Guidance, compared on
 one world at the same place and seed (`--guidance 2 --guidance-classes 19` at L3 and then
 L4, against guidance 1 at both): on the canyon (36800,14000) the walls get continuous strata
-ledges at 1 m where guidance 1 gives broken ones (1.1 m standard deviation, slopes alike;
-`scratch/fujix-run/t2/canyon-l4-detail-g1-vs-g2c19.png`). Across the edge of the dithered
+ledges at 1 m where guidance 1 gives broken ones (1.1 m standard deviation, slopes alike).
+Across the edge of the dithered
 class-19 zone (a 2 km L4 at 32000,26000 with 93 of 154 windows guided) the difference fades
 from 0.14 m inside to 0.05 m outside, which is the run-to-run noise, with no seam
 (`edge-l4-g1-vs-g2c19.png`); on the volcano, guidance 2 everywhere changed nothing visible
@@ -641,9 +662,9 @@ and about 1.0 s (L3) and 1.3 s (L4) more where guided. So:
 
 ## Hydrology v3
 
-Water as one field at every level ([spec](../superpowers/specs/2026-11-05-hydrology-v3-design.md),
-[Plan A](../superpowers/plans/2026-11-05-hydrology-v3-a-water-model.md) for the 1 m model,
-[Plan B](../superpowers/plans/2026-11-07-hydrology-v3-b-coarse-and-regeneration.md) for the
+Water as one field at every level ([spec](../design-record/hydrology.md),
+[Plan A](../design-record/hydrology.md) for the 1 m model,
+[Plan B](../design-record/hydrology.md) for the
 coarse levels): every cell has a ground height, a water surface or none, and a discharge.
 Lakes and rivers are labels read off that field. One model runs at 32 m, 4 m and 1 m. Rust
 (`world::water` in `topography-core`) runs exact graph passes on tiles with halos: the
@@ -743,7 +764,7 @@ with the collage's region ids as `region.u8` (a figure mask only), and the world
 
 At 32 m and 4 m the `e` stage erodes the breached ground before the labels, in `routings`
 rounds ([water table](#settings-resuming-and-cost) `[levels.N.erosion]`; Plan B rulings
-[B1–B7, B23 and B33](../superpowers/plans/2026-11-07-hydrology-v3-b-coarse-and-regeneration.md#rulings-on-what-the-spec-leaves-open)).
+[B1–B7, B23 and B33](../design-record/hydrology.md)).
 Each routing:
 
 1. **Model**: the full water model on the current ground (routing 0 on the breached ground),
@@ -900,9 +921,9 @@ Every hard check's count must be 0. Figures are counted the same way but reporte
 `carve_pits`, `bed_rises`, `facets`, `change_p99`, `interior_p99`, `label_agreement`,
 `thalweg_beside`, `dam_drops` and `dam_steps` at every level (owner rule 2026-11-08).
 D is the water surface where wet, the pond level in ponds (m3), else the
-final ground. Thresholds and rulings are in [Plan A](../superpowers/plans/2026-11-05-hydrology-v3-a-water-model.md)
+final ground. Thresholds and rulings are in [Plan A](../design-record/hydrology.md)
 (Task 13 and rulings R7, R11, R14, R16, R27, R29–R31) and, for the coarse levels and the newer
-checks, [Plan B](../superpowers/plans/2026-11-07-hydrology-v3-b-coarse-and-regeneration.md#rulings-on-what-the-spec-leaves-open):
+checks, [Plan B](../design-record/hydrology.md):
 
 | Check | Fails a cell (or lake) when |
 | --- | --- |
@@ -1133,8 +1154,21 @@ F).
 
 A new build normally starts a fresh run (delete `bin`). After a code fix, the stages before
 the first changed one can be kept. This saves hours on the world: gate 2's three world reruns
-kept m1, then m1 to m3 (see `scratch/hydrology-v3/gate2/fix*/rerun-plan.md`). It is a manual
-procedure.
+kept m1, then m1 to m3. It is a manual procedure.
+
+Costs on the 64 km fujix world (v9/v10 runs, 4 threads, 4–5 GB for Rust plus up to 8 GB for
+the driver):
+
+| Stage | Time |
+| --- | --- |
+| water, full (m1 63 min, m2 82, m3 95, relevel and settle 38, checks 17) | 5.5–6.5 h |
+| water from `c` or `l` | about 3 h |
+| water finish and world assembly | about 40 min; with glacier fill (one extra m3) 2.7 h |
+| game layers | 1–2.7 h |
+| export | about 65 min |
+
+A glacier finish keeps two m3 sets: the carved ground's (which the glacier build reads) and
+the glacier ground's. Finish removes any other `m3-*`; never delete the carved one by hand.
 
 **Warning: keep only stages whose code did not change.** Tags digest each stage's inputs and
 settings: the tags of the stages it reads, the river pools and the grounds' contents. They do

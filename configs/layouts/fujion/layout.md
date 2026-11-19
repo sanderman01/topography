@@ -80,4 +80,4 @@ arm tip 1,250 m. Mid-tier passes: alpine saddle 2,200 m, volcano shoulder 2,700 
 - The cascade takes one terrain class per field today (`cascade_chain`
   derives its layout from one real region). This world needs an authored class
   map, envelope and feature lines, which is step 1 of the
-  [cascade plan](../../../docs/plans/terrain-cascade-v1.md).
+  [cascade plan](../../../docs/design-record/sources-and-models.md).

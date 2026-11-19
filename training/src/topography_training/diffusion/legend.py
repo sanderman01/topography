@@ -1,6 +1,6 @@
 """Terrain legend v3: subclasses of existing sources and per-cell training labels.
 
-See docs/plans/biome-forms-v1.md. Class ids follow catalog/labels/terrain-v3.toml (0 is
+See docs/design-record/sources-and-models.md. Class ids follow catalog/labels/terrain-v3.toml (0 is
 unknown, also the class-dropped condition). Sources take their subclass from
 catalog/labels/subclasses-v1.toml; training fields then label ice cells as glaciers and
 quiet ground as plain, so a region's background no longer counts as its landform.

@@ -2,7 +2,7 @@
 //! level. Exact graph passes on tiles: the priority-flood spill graph (Barnes 2016), the
 //! depression hierarchy and Fill-Spill-Merge (Barnes, Callaghan and Wickert 2020), fall-line
 //! receivers, flat ponds (Barnes 2014) and accumulation (Barnes 2017); at 1 m also channels.
-//! See docs/superpowers/specs/2026-11-05-hydrology-v3-design.md.
+//! See docs/design-record/hydrology.md.
 
 mod balance;
 mod bodies;

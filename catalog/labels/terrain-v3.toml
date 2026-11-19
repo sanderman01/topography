@@ -89,7 +89,7 @@ name = "Coastal cliffs and sea stacks"
 color_rgb = [120, 90, 200]
 flight_experience = "Sheer walls above water, stacks and arches, headlands to round"
 
-# Legend v3 subclasses (docs/plans/biome-forms-v1.md): each names a look the existing
+# Legend v3 subclasses (docs/design-record/sources-and-models.md): each names a look the existing
 # sources show; parents and fallbacks are in subclasses-v1.toml.
 
 [[classes]]

@@ -1,4 +1,4 @@
-# Legend v3 subclasses of existing sources (docs/plans/biome-forms-v1.md).
+# Legend v3 subclasses of existing sources (docs/design-record/sources-and-models.md).
 # Each class lists the GLO-30 context regions (L1, L2), reduced lidar regions (L3) and
 # 1 m library tiles (L4, by title prefix) that show its look; a listed source takes
 # this class whatever its release class. Unlisted sources keep their release class.

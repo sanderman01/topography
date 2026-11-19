@@ -1,6 +1,6 @@
 # Terrain collection and generation design concept
 
-Status (2026-10-11): source acquisition, gallery review, automatic preparation and game cover are implemented. The [terrain cascade](terrain-cascade-v1.md) (128 m, 32 m, 4 m and 1 m diffusion models) follows per-cell terrain classes ([class conditioning](class-conditioning-v1.md), [biome forms](biome-forms-v1.md)), generates worlds from painted layouts with drainage and continuous seabed, and exports streamed 16-bit heightmap tiles. A 32 km world at 1 m awaits owner review; regional reruns and editing remain open; see [progress](../progress.md). Sources checked 13 September 2026, with subsequent dataset checks in the linked reports. Builds on `docs/biomes.md`, `docs/locations.md`, and `docs/elevation-data-sources.md`.
+Status (2026-10-11): source acquisition, gallery review, automatic preparation and game cover are implemented. The [terrain cascade](../design-record/sources-and-models.md) (128 m, 32 m, 4 m and 1 m diffusion models) follows per-cell terrain classes ([class conditioning](../design-record/sources-and-models.md), [biome forms](../design-record/sources-and-models.md)), generates worlds from painted layouts with drainage and continuous seabed, and exports streamed 16-bit heightmap tiles. A 32 km world at 1 m awaits owner review; regional reruns and editing remain open; see [progress](../progress.md). Sources checked 13 September 2026, with subsequent dataset checks in the linked reports. Builds on `docs/biomes.md`, `docs/locations.md`, and `docs/elevation-data-sources.md`.
 
 Project stance (2026-09-25): this is game terrain. Prefer plausible results,
 automation and judgment calls over scientific evidence gathering; where later
@@ -132,7 +132,7 @@ Original data remains immutable. “Discard” means exclusion from the approved
 
 ## 4. Clean and curate before slicing
 
-Source expansion must use [batch acquisition and a review gallery](batch-source-workflow-v1.md).
+Source expansion must use [batch acquisition and a review gallery](../design-record/sources-and-models.md).
 Maintain versioned target lists and let the tool manage bounded downloads, retries,
 verified resume, crop previews and status summaries. Do not orchestrate each file
 with agent-issued curl calls. Keep download and raster-processing stages separate
@@ -152,7 +152,7 @@ Source artifacts are a technical check, not a reason for rejection (2026-09-26).
 Automatic checks flag interpolated facets, periodic striping and straight seams
 before the vote. The library shows them as an overlay with a 1:1 detail view, and
 training releases filter out stripes, smooth facets and leave out seams. The
-owner still votes on whole tiles; see the [diffusion pilot](terrain-diffusion-v1.md#data).
+owner still votes on whole tiles; see the [diffusion pilot](../design-record/sources-and-models.md).
 
 ### Snow/ice and vegetation masks
 
@@ -232,13 +232,13 @@ Recommended world preset: 32,768 × 32,768 m with 1 m cells, yielding 32,768 × 
 | Final file tile size | 256 × 256 intervals (257² texels, `shared_edge`) | Configurable power of two; independent of training/inference windows |
 | Generation window / stride | 1,024 / 512 cells | Overlap selected through seam experiments |
 | Layout painting resolution | 512 × 512 | Other resolutions, plus vector boundaries |
-| Generation scales | 128 m, 32 m, 4 m, 1 m ([cascade v1](terrain-cascade-v1.md), 2026-09-29) | A versioned scale pyramid |
+| Generation scales | 128 m, 32 m, 4 m, 1 m ([cascade v1](../design-record/sources-and-models.md), 2026-09-29) | A versioned scale pyramid |
 
 Use powers of two for convenient defaults; retain agency-native tile dimensions until preparation. Do not distort geography merely to fit power-of-two source tiles.
 
 The 512 × 512 layout painting resolution is a human sketching overview only — at the recommended 32,768 m extent that is 64 m per pixel, too coarse to authoritatively place narrow passages, riverbanks, or fine coastal boundaries. The authoritative ownership map is a finer raster or vector boundary set derived from (and editable alongside) this coarse sketch, not the sketch itself.
 
-A 1,024-cell tile at 1 m covers 1.024 km per side. It cannot teach the complete structure of a large caldera or fjord system alone. The [terrain cascade](terrain-cascade-v1.md) trains the coarser levels on wider data: GLO-30 regions at 128 m and 32 m, and public 1 m lidar over 100–400 km² averaged to 4 m. These intentionally downsampled examples are different from pretending an originally coarse DEM contains fine detail.
+A 1,024-cell tile at 1 m covers 1.024 km per side. It cannot teach the complete structure of a large caldera or fjord system alone. The [terrain cascade](../design-record/sources-and-models.md) trains the coarser levels on wider data: GLO-30 regions at 128 m and 32 m, and public 1 m lidar over 100–400 km² averaged to 4 m. These intentionally downsampled examples are different from pretending an originally coarse DEM contains fine detail.
 
 Use Float32 GeoTIFF/COG in physical metres for prepared and generated elevation. Maintain an explicit validity mask. For 16-bit grayscale exports, use a documented linear offset and scale shared across the whole world; nodata lives only in the separate validity mask, never as a reserved height code, so all 65,536 codes remain valid height values across the chosen range. A 4,096 m vertical range across 65,535 intervals has approximately 0.0625 m quantization steps. This is encoding precision, not a claim about survey or model accuracy.
 
@@ -301,17 +301,17 @@ Compare generated output with a baseline assembled from real terrain patches and
 
 This baseline is a real fallback, not only a comparison point. If diffusion training does not clear its feasibility gate (numeric reconstruction, VRAM fit at acceptable precision, and human-judged terrain quality) within a bounded number of experiment iterations, build the world from curated real patches, sculpting, and blending instead — the implementation sequence (§11) should proceed on that basis rather than stall waiting for a diffusion architecture to work.
 
-**Current direction (2026-09-25).** The two representation checks above ran on CPU with absolute-height normalization and a 200-step fitting budget; they rejected those configurations, not learned terrain generation. The [terrain diffusion pilot](terrain-diffusion-v1.md) skips the autoencoder: pixel-space conditional diffusion on the GPU generates 1 m residuals relative to a 32 m coarse surface, conditioned on terrain class, authored water and snow/ice and vegetation coverage (run 4 onward; runs 1–3 predicted the cover masks instead). Its human gate is a blind Yes/No batch of real and generated patches, with at most three training runs before the fallback below applies.
+**Current direction (2026-09-25).** The two representation checks above ran on CPU with absolute-height normalization and a 200-step fitting budget; they rejected those configurations, not learned terrain generation. The [terrain diffusion pilot](../design-record/sources-and-models.md) skips the autoencoder: pixel-space conditional diffusion on the GPU generates 1 m residuals relative to a 32 m coarse surface, conditioned on terrain class, authored water and snow/ice and vegetation coverage (run 4 onward; runs 1–3 predicted the cover masks instead). Its human gate is a blind Yes/No batch of real and generated patches, with at most three training runs before the fallback below applies.
 
-**Status (2026-10-03).** Run 4 passed the gate (32/32 Yes) but mostly ignored the local shape. A 32 km test world built on a procedural sketch base was rejected: large landforms need real-data models above 1 m. The 1 m model became level L4 of the [terrain cascade](terrain-cascade-v1.md); run 5 conditions on a 4 m surface with slope channels and dropout and passed its blind review (32/32 Yes), as did the 128 m, 32 m and 4 m levels.
+**Status (2026-10-03).** Run 4 passed the gate (32/32 Yes) but mostly ignored the local shape. A 32 km test world built on a procedural sketch base was rejected: large landforms need real-data models above 1 m. The 1 m model became level L4 of the [terrain cascade](../design-record/sources-and-models.md); run 5 conditions on a 4 m surface with slope channels and dropout and passed its blind review (32/32 Yes), as did the 128 m, 32 m and 4 m levels.
 
-**Status (2026-10-07).** All levels now respond to class, but painted biomes still look alike. The [biome forms plan](biome-forms-v1.md) adds subclasses of existing sources (legend v3, for example layered plateau canyons like the Grand Canyon), per-cell labels and real exemplar holds for small hero landforms.
+**Status (2026-10-07).** All levels now respond to class, but painted biomes still look alike. The [biome forms plan](../design-record/sources-and-models.md) adds subclasses of existing sources (legend v3, for example layered plateau canyons like the Grand Canyon), per-cell labels and real exemplar holds for small hero landforms.
 
 Record model and dataset versions, normalization, seeds, scheduler, control strengths, training settings, checkpoints, GPU memory, runtime, and software versions. Use checkpointed experiments with identical evaluation layouts. Promote a model only after a human accepts examples and the defined numeric and structural checks pass.
 
 ## 8. Compose, generate, and join the world
 
-Start from a written [layout spec](world-layout-spec-v1.md): regions with real reference places, sizes and height envelopes, hero features with real dimensions, the water network and routes, checked for fit before anything is generated. The spec renders to a 256 m layout (land/sea, class regions, height envelope, feature lines). **Direction (2026-09-29): the [terrain cascade](terrain-cascade-v1.md)** generates the world from that layout in levels: 128 m and 32 m models trained on Copernicus GLO-30 produce ranges, valleys, drainage and coastlines; a 4 m model trained on reduced lidar adds spurs, towers and cliff bands; the 1 m [residual detail model](terrain-diffusion-v1.md) finishes. A procedural sketch sets layout only. Using it as the base surface (the 2026-09-29 caldera-island test) produced landforms that read as brush strokes. GLO-30 is a surface model; this is acceptable for coarse structure only (see §2), never as a fine-detail source. Until it exists, pilot bases are a GLO-30 crop of a real place or a sculpted surface. Source placements retain crop, translation, rotation, scale, elevation offset, blend mask, and provenance. Keep Earth coordinates in the source library and explicit transforms into the fictional local world.
+Start from a written [layout spec](../design-record/sources-and-models.md): regions with real reference places, sizes and height envelopes, hero features with real dimensions, the water network and routes, checked for fit before anything is generated. The spec renders to a 256 m layout (land/sea, class regions, height envelope, feature lines). **Direction (2026-09-29): the [terrain cascade](../design-record/sources-and-models.md)** generates the world from that layout in levels: 128 m and 32 m models trained on Copernicus GLO-30 produce ranges, valleys, drainage and coastlines; a 4 m model trained on reduced lidar adds spurs, towers and cliff bands; the 1 m [residual detail model](../design-record/sources-and-models.md) finishes. A procedural sketch sets layout only. Using it as the base surface (the 2026-09-29 caldera-island test) produced landforms that read as brush strokes. GLO-30 is a surface model; this is acceptable for coarse structure only (see §2), never as a fine-detail source. Until it exists, pilot bases are a GLO-30 crop of a real place or a sculpted surface. Source placements retain crop, translation, rotation, scale, elevation offset, blend mask, and provenance. Keep Earth coordinates in the source library and explicit transforms into the fictional local world.
 
 Resolve the large terrain structures at 128 m and 32 m, refine at 4 m, and generate final detail at 1 m. At the recommended extent these grids are 256, 1,024, 8,192, and 32,768 cells per side. Review each scale before using it as the constraint for the next. All source placements and residual layers use common elevation units; there is no per-window contrast adjustment.
 
@@ -431,7 +431,7 @@ for metre-scale height errors and narrow-feature loss. One separately approved
 [scalar fitting trial](../reports/scalar-codec-fit-v1.md) also completed and was
 technically rejected. Its fitting-only release preserves the original evaluation
 scope. Both checks used absolute-height normalization and minimal CPU budgets, so
-the [terrain diffusion pilot](terrain-diffusion-v1.md) now trains a pixel-space
+the [terrain diffusion pilot](../design-record/sources-and-models.md) now trains a pixel-space
 residual model on all accepted Ready tiles, with curated patches and blending kept
 as the fallback. Prepared outputs retain their
 separate unreviewed state. Cross-survey alignment, repairs, output acceptance,
@@ -442,7 +442,7 @@ at 16 m for repetition, visible joins and an uninteresting layout. The current
 checks, not a representative world-quality pilot. Expand independent geographic
 coverage and connected context under §§6–7 before another world-quality review.
 The later authored experiment remains internal. World generation now follows the
-[terrain cascade](terrain-cascade-v1.md); curated patches and blending remain the
+[terrain cascade](../design-record/sources-and-models.md); curated patches and blending remain the
 fallback.
 
 Source expansion added two accepted wider Puerto Rico contexts and three
@@ -485,9 +485,9 @@ without another vote.
 - [x] Automate source-layer acquisition, add useful optional cover overlays and backfill accepted tiles without repeating review.
 - [ ] Verify present, confirmed-absent, partial, unavailable, fully ice-covered and fully vegetated cases, including boundary/date uncertainty, missing artifacts, downstream mask propagation and zero-ground windows.
 - [x] Release a geographically split pilot dataset and complete numeric loader/autoencoder round-trip evaluation.
-- [x] Train and gate the [pixel-space residual diffusion pilot](terrain-diffusion-v1.md) (LoRA/ControlNet on an image VAE was rejected by the codec check); benchmark quality, memory, and runtime. Run 4 passed; 4 km pilot world, 16-bit export and 3D viewer done.
-- [ ] Establish the [layout spec process](world-layout-spec-v1.md) and render specs to a 256 m layout.
-- [x] Build the [terrain cascade](terrain-cascade-v1.md): GLO-30 context regions and 128 m/32 m models, reduced 4 m lidar regions and a 4 m model, 1 m run 5 on the 4 m surface, banded 1 m generation, streamed export.
+- [x] Train and gate the [pixel-space residual diffusion pilot](../design-record/sources-and-models.md) (LoRA/ControlNet on an image VAE was rejected by the codec check); benchmark quality, memory, and runtime. Run 4 passed; 4 km pilot world, 16-bit export and 3D viewer done.
+- [ ] Establish the [layout spec process](../design-record/sources-and-models.md) and render specs to a 256 m layout.
+- [x] Build the [terrain cascade](../design-record/sources-and-models.md): GLO-30 context regions and 128 m/32 m models, reduced 4 m lidar regions and a 4 m model, 1 m run 5 on the 4 m surface, banded 1 m generation, streamed export.
 - [ ] Generate, review and export the first 32 km cascade world (in progress: L1–L3 done for a Howe Sound layout).
 - [ ] Build a 4,096 × 4,096 m pilot with several biome boundaries, a connected water feature, one protected landmark, and a demonstrably local rerun.
 - [ ] Expand to all finalized classes (nine as a working target, adjusted per §1's acquisition-driven exceptions) and test coherent coarse-to-fine generation at the full extent, with human review between scales.
