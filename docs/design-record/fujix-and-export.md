@@ -180,3 +180,18 @@
   work directory over 10 GB without `--wipe-work`.
 - Without `--layout` the finish is byte-identical to before.
 - Outcome: finish run 2 passed (35 glaciers, 4.33 km², 577 reverted); export fujix-55-l4v10.
+
+## 2026-11-19 — Smooth mountains: slope-aware form channels
+
+- Owner: SW fjords and alpine arm of l4v10 smoother than expected, ridgelines too few and
+  too round. Measured cause: the roughness form channel at generation was one class median,
+  while training took it from the truth and real roughness grows with slope. Steep windows
+  got about half their real detail; gentle ones got too much. Erosion (final vs raw
+  0.00-0.03 m RMS), source age and sampling steps were ruled out
+  ([report](../reports/mountain-smoothness-2026-11-19.md)).
+- Fix without retraining: per-class lines of roughness and flat share against log2 coarse
+  slope (`forms --fit`), used by the chain, L4 and the gates by default; `--forms table`
+  reproduces older worlds. The class gates now report the own-class amplitude ratio,
+  reported but not gated: rank alone passed models that halved rough classes.
+- Not done: a per-area detail map (log2 roughness offset from the layout) as the owner's
+  intensity control; an amplitude gate; the world rerun.

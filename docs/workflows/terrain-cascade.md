@@ -84,7 +84,10 @@ channels and see subclasses as their parents.
 `--forms` adds six form channels (`forms.py`): roughness, flat share, peak density, hollow
 share and texture direction. Training takes them from the truth (dropped for
 `--form-dropout`, default 25%, of windows); generation takes them from the run's per-class
-table, with dune direction from the layout's wind. L1 can train on `--crop 128`, so
+table, with dune direction from the layout's wind. A run with a slope fit (`forms --fit`)
+takes roughness and flat share from the coarse slope instead, because real roughness grows
+with slope and a class median made steep walls and crests about half as rough as real
+([report](../reports/mountain-smoothness-2026-11-19.md)). L1 can train on `--crop 128`, so
 the chain samples it in overlapping local windows.
 
 ### Class gates
@@ -417,7 +420,11 @@ At 1 m it comes from `water.run world`. A 32 km L3 takes about an hour. `--guida
 guidance at every level (1: off); it evaluates the model a second time in each guided window. L1 runs trained on 128-cell crops are sampled in
 overlapping local windows, and generation takes the form channels from the run's
 per-class table (`python -m topography_training.diffusion.forms --run-dir <run>`
-recomputes it without retraining).
+recomputes it without retraining). `forms --run-dir <run> --fit` adds the run's slope fit
+(per class, roughness and flat share as lines in log2 coarse slope, held to the class's
+training slope range); the chain, L4 and the class gates use it by default and record it
+(`l3_forms`, L4 `params.forms`). `--forms table` reproduces worlds made before 2026-11-19.
+New runs need `--fit` after training; L3 run 5 and L4 run 8 have it.
 
 For authored layouts, L1 holds the painted shape above about 400 m (the `hold` layer
 and the map border), painted craters (class 4) at 128 m, and fills painted calderas,
