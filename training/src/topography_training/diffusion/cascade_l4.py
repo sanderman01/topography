@@ -158,6 +158,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--stride", type=int, default=192)
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--forms", choices=("slope", "table"), default="slope",
+                   help="form channels: roughness and flat share from the coarse slope where the run has a "
+                        "slope fit (default), or class medians only (worlds before 2026-11-19)")
     p.add_argument("--guidance", type=float, default=1.0, help="class guidance scale (1: off)")
     p.add_argument("--guidance-classes", type=int, nargs="+",
                    help="legend classes whose windows get --guidance; other windows none (default: all)")
@@ -218,7 +221,8 @@ def main(argv=None) -> int:
 
     params = {"run": str(args.run.resolve()), "world": str(args.world.resolve()), "km": args.km,
               "class_id": class_id, "band_m": args.band_m, "halo_m": args.halo_m, "steps": args.steps,
-              "stride": args.stride, "seed": args.seed, "keep_river_residual": args.keep_river_residual}
+              "stride": args.stride, "seed": args.seed, "keep_river_residual": args.keep_river_residual,
+              "forms": args.forms}
     if args.guidance != 1.0:
         params["guidance"] = args.guidance
         if args.guidance_classes:
@@ -251,7 +255,7 @@ def main(argv=None) -> int:
     classes4 = c.classes4
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model, config = _load(args.run, device, args.class_runs)
+    model, config = _load(args.run, device, args.class_runs, params["forms"])
     level = cascade.LEVELS["l4"]
     if config.get("level") != "l4":
         print("error: --run is not an L4 run", file=sys.stderr)
@@ -307,12 +311,12 @@ def main(argv=None) -> int:
         extra = [np.where(water, 255, 0).astype(np.uint8), snow, veg]
         if deep:
             h = coarse
-        elif "forms" in config:  # form channels from the run's per-class table (forms.py)
+        elif "forms" in config:  # form channels from the run's table and slope fit (forms.py)
             from . import forms
 
             cmap = np.full(coarse.shape, classes, np.uint8) if np.ndim(classes) == 0 else classes.astype(np.uint8)
-            extra += list(forms.from_classes(cmap, config["forms"]["table"], None,
-                                             config["forms"]["sigma"] * window).astype(np.float16))
+            extra += list(forms.from_classes(cmap, config["forms"]["table"], None, config["forms"]["sigma"] * window,
+                                             coarse, 1.0, config["forms"].get("fit")).astype(np.float16))
             del cmap
         note = " (deep sea, not diffused)"
         if not deep:

@@ -136,16 +136,19 @@ def _plain_features(sampler, per_region: int, rng) -> list[np.ndarray]:
     return out
 
 
-def _with_class(cond: np.ndarray, class_id: int, n_classes: int, form_table: dict | None = None) -> np.ndarray:
+def _with_class(cond: np.ndarray, class_id: int, n_classes: int, form_table: dict | None = None,
+                 fit: dict | None = None, cell_m: float = 1.0, form_sigma: float = 1.0) -> np.ndarray:
     """A window's conditioning with another class; runs with form channels take that
-    class's forms from their table, as generation does."""
+    class's forms from their table (and slope fit over channel 0's raw coarse surface),
+    as generation does."""
     from .data import class_start
 
     c = cond.copy()
     if form_table is not None:
         from . import forms
 
-        f = forms.from_classes(np.full(c.shape[1:], class_id, np.uint8), form_table, None, 1.0)
+        f = forms.from_classes(np.full(c.shape[1:], class_id, np.uint8), form_table, None, form_sigma, c[0], cell_m,
+                               fit)
         c[forms.START : forms.START + forms.COUNT] = f
     k = class_start(c, n_classes)
     c[k:] = 0
@@ -154,9 +157,9 @@ def _with_class(cond: np.ndarray, class_id: int, n_classes: int, form_table: dic
 
 
 def _with_classes(cond: np.ndarray, cells: np.ndarray, n_classes: int, form_table: dict | None,
-                  form_sigma: float) -> np.ndarray:
-    """A window's conditioning with a model class per cell; form channels from the table,
-    smoothed as generation smooths them."""
+                  form_sigma: float, fit: dict | None = None, cell_m: float = 1.0) -> np.ndarray:
+    """A window's conditioning with a model class per cell; form channels from the table
+    (and slope fit), smoothed as generation smooths them."""
     from . import cascade
     from .data import class_start
 
@@ -165,14 +168,15 @@ def _with_classes(cond: np.ndarray, cells: np.ndarray, n_classes: int, form_tabl
         from . import forms
 
         c[forms.START : forms.START + forms.COUNT] = forms.from_classes(cells.astype(np.uint8), form_table, None,
-                                                                        form_sigma)
+                                                                        form_sigma, c[0], cell_m, fit)
     k = class_start(c, n_classes)
     c[k:] = 0
     cascade.one_hot(c[k:], cells)
     return c
 
 
-def grand_canyon_gates(generate, pool, lut, n_classes, tab, form_sigma, clf, plain_real, level, size, seed) -> dict:
+def grand_canyon_gates(generate, pool, lut, n_classes, tab, form_sigma, clf, plain_real, level, size, seed,
+                       fit=None) -> dict:
     """Fujix gates (fujix-v1.md): Grand Canyon (19) against layered canyons (13) and against
     plain (18), and a dithered border against a hard one, on the same windows and seeds.
 
@@ -205,7 +209,8 @@ def grand_canyon_gates(generate, pool, lut, n_classes, tab, form_sigma, clf, pla
     nrng = np.random.default_rng(seed)
     pairs_all = set(pairs.values()) | {other}
     for coarse, cond in pool:
-        uniform = lambda c: _with_classes(cond, np.full(cond.shape[1:], c), n_classes, tab, form_sigma)  # noqa: E731
+        uniform = lambda c: _with_classes(cond, np.full(cond.shape[1:], c), n_classes, tab,  # noqa: E731
+                                          form_sigma, fit, float(level.cell_m))
         ra, ra2 = generate(coarse, uniform(gc), seed), generate(coarse, uniform(gc), seed + 1)
         res = {b: generate(coarse, uniform(b), seed) for b in pairs_all if b != gc}
         for name, b in pairs.items():
@@ -222,7 +227,7 @@ def grand_canyon_gates(generate, pool, lut, n_classes, tab, form_sigma, clf, pla
         hard = np.where(np.arange(n)[None, :] < n // 2, gc, b).repeat(n, 0).astype(np.uint8)
         dith = borders.dither_labels(hard, k * level.cell_m, band_m, borders.noise_at(nrng, hard.shape))
         cells = np.repeat(np.repeat(dith, k, 0), k, 1)
-        rd = generate(coarse, _with_classes(cond, cells, n_classes, tab, form_sigma), seed)
+        rd = generate(coarse, _with_classes(cond, cells, n_classes, tab, form_sigma, fit, float(level.cell_m)), seed)
         blk = lambda a: np.abs(a).reshape(n, k, n, k).mean((1, 3))  # noqa: E731
         to_a, to_b, a_b = blk(rd - ra), blk(rd - res[b]), blk(ra - res[b])
         border["to_gc"].append(float(to_a[:, near_cols].mean()))
@@ -290,6 +295,9 @@ def main(argv=None) -> int:
     p.add_argument("--per-region", type=int, default=6, help="real windows per region for the classifier")
     p.add_argument("--generated", type=int, default=8, help="generated windows per class and kind")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--forms", choices=("slope", "table"), default="slope",
+                   help="form channels as generation makes them: with the run's slope fit (default) or class "
+                        "medians only")
     args = p.parse_args(argv)
 
     import torch
@@ -325,6 +333,8 @@ def main(argv=None) -> int:
     n_classes, lut = legend.model_lut(config)
     tab = config.get("forms", {}).get("table")
     form_scale = scale if tab is not None else None
+    fit = config.get("forms", {}).get("fit") if args.forms == "slope" else None
+    form_sigma = config["forms"]["sigma"] * config["crop"] if tab is not None else 1.0
     # The classes this model was trained on (legend v2 runs: 1-12).
     classes = CLASSES if n_classes == legend.LEGACY_CLASSES else sorted(set(int(c) for c in lut) - {0})
     regions = cascade.load_regions(Path(config["release"]), lazy=True)
@@ -371,8 +381,9 @@ def main(argv=None) -> int:
     cross, seeds, grid = [], [], None
     for n, (_, own, _, load, _) in enumerate(picks):
         coarse, cond = load()
-        res = {c: generate(coarse, _with_class(cond, c, n_classes, tab), args.seed) for c in classes}
-        other = generate(coarse, _with_class(cond, own, n_classes, tab), args.seed + 1)
+        res = {c: generate(coarse, _with_class(cond, c, n_classes, tab, fit, cell, form_sigma), args.seed)
+               for c in classes}
+        other = generate(coarse, _with_class(cond, own, n_classes, tab, fit, cell, form_sigma), args.seed + 1)
         corr = np.corrcoef(np.stack([res[c].ravel() for c in classes]))
         cross.append(float(corr[np.triu_indices(len(classes), 1)].mean()))
         seeds.append(float(np.corrcoef(res[own].ravel(), other.ravel())[0, 1]))
@@ -397,7 +408,7 @@ def main(argv=None) -> int:
         coarse, cond = load()
         for si in range(args.seeds):
             for ci, c in enumerate(cls):
-                k = _with_class(cond, c, n_classes, tab)
+                k = _with_class(cond, c, n_classes, tab, fit, cell, form_sigma)
                 std["coarse_shown"][wi, si, ci] = generate(coarse, k, args.seed + 10 * si).std()
                 k[hide] = 0
                 std["coarse_hidden"][wi, si, ci] = generate(coarse, k, args.seed + 10 * si).std()
@@ -414,6 +425,20 @@ def main(argv=None) -> int:
     rough["pass"] = rough["rank_correlation_coarse_hidden"] >= ROUGHNESS_RANK
     print(f"roughness rank correlation: shown {rough['rank_correlation_coarse_shown']:.2f}, "
           f"hidden {rough['rank_correlation_coarse_hidden']:.2f}", flush=True)
+
+    # 3b. Amplitude (reported): own class on its own window against that window's real residual.
+    # Rank alone passed models that gave rough classes half their real detail (2026-11-19).
+    ratios: dict[int, list[float]] = {}
+    for _, own, real, load, _ in held:
+        if len(ratios.get(own, [])) >= args.seeds * 2:
+            continue
+        coarse, cond = load()
+        g = generate(coarse, _with_class(cond, own, n_classes, tab, fit, cell, form_sigma), args.seed)
+        ratios.setdefault(own, []).append(float(g.std() / max(float(np.nanstd(real)), 1e-3)))
+    rough["amplitude_ratio_own"] = {c: float(np.median(v)) for c, v in sorted(ratios.items())}
+    rough["forms"] = "slope fit" if fit else "class table"
+    print("amplitude generated/real (own class, own window): "
+          + " ".join(f"{c}:{v:.2f}" for c, v in rough["amplitude_ratio_own"].items()), flush=True)
 
     # 2. Class recognition.
     x = np.stack([features(np.nan_to_num(r), cell) for _, _, r, _, _ in windows])
@@ -435,7 +460,7 @@ def main(argv=None) -> int:
                 continue
             for n, j in enumerate(rng.choice(len(pool), size=args.generated, replace=len(pool) < args.generated)):
                 coarse, cond = pool[j][3]()
-                got = int(clf.predict(features(generate(coarse, _with_class(cond, c, n_classes, tab), args.seed + 2 + n), cell))[0])
+                got = int(clf.predict(features(generate(coarse, _with_class(cond, c, n_classes, tab, fit, cell, form_sigma), args.seed + 2 + n), cell))[0])
                 rec[kind].append(got == c)
                 confusion[c, got] += kind == "own"
         print(f"recognition class {c}: own {np.mean(rec['own'][-args.generated:]):.2f}", flush=True)
@@ -447,9 +472,8 @@ def main(argv=None) -> int:
     # 5. Grand Canyon swaps and the dithered border, on validation windows of class 19 first.
     order = sorted(held, key=lambda w: w[1] != lut[legend.GRAND_CANYON])  # stable: class 19 windows first
     gc_pool = [w[3]() for w in order[: args.gc_windows]]
-    form_sigma = config["forms"]["sigma"] * config["crop"] if tab is not None else 1.0
     fujix = grand_canyon_gates(generate, gc_pool, lut, n_classes, tab, form_sigma, clf, plain_real, level, size,
-                               args.seed)
+                               args.seed, fit)
     print(f"grand canyon gates: {json.dumps(fujix)}", flush=True)
 
     # 4. Class grid.

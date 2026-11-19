@@ -83,13 +83,16 @@ def _lake_bed(lake: np.ndarray, level: np.ndarray, h: np.ndarray, cell_m: float)
     return np.where(lake, np.minimum(h, level - depth), h).astype(np.float32)
 
 
-def _load(run: Path, device, class_runs: Path | None = None):
-    """A run's model; with `class_runs`, a mixture of its per-class experts (cN subdirs) over it."""
+def _load(run: Path, device, class_runs: Path | None = None, forms: str = "slope"):
+    """A run's model; with `class_runs`, a mixture of its per-class experts (cN subdirs) over it.
+    forms "table" drops the run's slope fit, so form channels are class medians (forms.py)."""
     from safetensors.torch import load_file
 
     from .model import Denoiser, load_mixture
 
     config = json.loads((run / "config.json").read_text())
+    if forms == "table":
+        config.get("forms", {}).pop("fit", None)
     if class_runs is not None:
         runs = {c: class_runs / f"c{c}" for c in range(1, NUM_CLASSES) if (class_runs / f"c{c}" / "config.json").exists()}
         print(f"{run.name}: mixture of {len(runs)} per-class runs from {class_runs}", flush=True)
@@ -119,18 +122,28 @@ def _model_classes(config, classes):
     return n, (int(lut[classes]) if isinstance(classes, (int, np.integer)) else lut[classes])
 
 
-def _forms(config, classes, shape, src) -> list[np.ndarray]:
+def forms_used(config) -> str | None:
+    """How a run's form channels are made at generation, for manifests."""
+    if "forms" not in config:
+        return None
+    return "slope fit" if config["forms"].get("fit") else "class table"
+
+
+def _forms(config, classes, coarse, src, cell_m) -> list[np.ndarray]:
     """Form channels for runs that take them (forms.py): the run's per-class table over the
-    class map, dune direction from the layout's wind; [] for runs without."""
+    class map (roughness and flat share from the coarse slope with a slope fit), dune
+    direction from the layout's wind; [] for runs without."""
     from . import forms
 
     if config["conditioning"] not in forms.BASE:
         return []
     _, model = _model_classes(config, classes)
     if np.ndim(model) == 0:
-        model = np.full(shape, model, np.uint8)
+        model = np.full(coarse.shape, model, np.uint8)
     wind = src.l0.spec.get("wind_from_deg") if src.l0 is not None else None
-    f = forms.from_classes(model, config["forms"]["table"], wind, config["forms"]["sigma"] * config["crop"])
+    fit = config["forms"].get("fit")
+    f = forms.from_classes(model, config["forms"]["table"], wind, config["forms"]["sigma"] * config["crop"],
+                           coarse, cell_m, fit)
     return list(f.astype(np.float16))
 
 
@@ -366,14 +379,14 @@ def _l1_l2(args, src: Source, device, hyd: Path, times: dict):
         # L1: the whole field from its layout, then drainage: the biggest depressions become
         # lakes, the rest are carved through like real valleys. Authored lakes are kept.
         t = time.time()
-        model, config = _load(args.l1_run, device, args.l1_class_runs)
+        model, config = _load(args.l1_run, device, args.l1_class_runs, args.forms)
         level = cascade.LEVELS["l1"]
         if config["conditioning"] not in (5, 6, 7):
             raise SystemExit("error: the L1 run uses a retired layout")
         extra = src.extra
         if config["conditioning"] in (6, 7):  # landmarks of the authored (or real) surface, all kept
             extra = extra + cascade.mark_channels(cascade.landmarks(src.marks_from, 128.0))
-        extra = extra + _forms(config, src.classes, src.coarse.shape, src)
+        extra = extra + _forms(config, src.classes, src.coarse, src, 128.0)
         cond = _condition(level, src.coarse, extra, src.classes, config)
         holds = []
         if src.l0 is not None:  # authored landmarks, and sea toward the map border
@@ -410,7 +423,7 @@ def _l1_l2(args, src: Source, device, hyd: Path, times: dict):
         # L2: the whole region, seabed included; lakes are the only water it is told about.
         t = time.time()
         level = cascade.LEVELS["l2"]
-        model, config = _load(args.l2_run, device, args.l2_class_runs)
+        model, config = _load(args.l2_run, device, args.l2_class_runs, args.forms)
         coarse = cascade.refine_surface(level, h128)
         lake32 = cascade.refine_mask(lake128, 4, 2.0)
         lake_level32 = _spread(_nearest(np.nan_to_num(level128), 4), _nearest(lake128, 4), 4)
@@ -418,7 +431,7 @@ def _l1_l2(args, src: Source, device, hyd: Path, times: dict):
         # Authored rivers are water for L2, which learned valley floors around rivers.
         river32 = layout.rivers(src.l0.spec, 32.0, coarse.shape[0]) & (coarse >= 0) if src.l0 else lake32 & False
         extra = [np.where(lake32 | river32, 255, 0).astype(np.uint8), cascade.soft_u8(snow_in, 1.0),
-                 cascade.soft_u8(veg_in, 1.0)] + _forms(config, src.classes_at(4), coarse.shape, src)
+                 cascade.soft_u8(veg_in, 1.0)] + _forms(config, src.classes_at(4), coarse, src, 32.0)
         h32 = _sample(model, config, coarse, _condition(level, coarse, extra, src.classes_at(4), config), args.steps,
                       args.seed + 1, args.batch, guidance=args.guidance)
         if src.l0 is not None:
@@ -466,7 +479,8 @@ def _l3(args, src: Source, w32: hydrology.Output, x0: int, y0: int, n32: int, de
     from .model import plan_windows, sample_field, world_noise
 
     level = cascade.LEVELS["l3"]
-    model, config = _load(args.l3_run, device, args.l3_class_runs)
+    model, config = _load(args.l3_run, device, args.l3_class_runs, args.forms)
+    l3_forms = forms_used(config)
     window, scale = config["crop"], config["residual_scale_m"]
     stride = window // 2
     n4, band, halo = n32 * 8, args.l3_band_m // 4, args.l3_halo_m // 4
@@ -506,13 +520,12 @@ def _l3(args, src: Source, w32: hydrology.Output, x0: int, y0: int, n32: int, de
             snow4, veg4 = (c[crop] for c in src.cover(coarse_m, 32, (y0 - m) * 32.0 + g0 * 4.0, (x0 - m) * 32.0))
         else:
             snow4, veg4 = (_nearest(pad[c][sl], 8)[crop] for c in ("snow", "veg"))
-        del coarse_m
         classes_m = cls32 if isinstance(cls32, int) else _nearest(pad["cls"][sl], 8)
         classes4 = classes_m if isinstance(classes_m, int) else classes_m[crop]
         extra = [np.where(sea4 | lake4 | river4, 255, 0).astype(np.uint8), cascade.soft_u8(snow4, 1.0),
                  cascade.soft_u8(veg4, 1.0)]
-        extra += [f[crop] for f in _forms(config, classes_m, (g1 - g0 + 16 * m, n4 + 16 * m), src)]
-        del snow4, veg4, classes_m
+        extra += [f[crop] for f in _forms(config, classes_m, coarse_m, src, 4.0)]
+        del snow4, veg4, classes_m, coarse_m
         h = coarse.copy()
         note = "not diffused (outside --l3-bands)"
         if first <= k < last:
@@ -604,6 +617,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--steps", type=int, default=12)
     p.add_argument("--batch", type=int, default=16)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--forms", choices=("slope", "table"), default="slope",
+                   help="form channels: roughness and flat share from the coarse slope where the run has a "
+                        "slope fit (default), or class medians only (worlds before 2026-11-19)")
     p.add_argument("--guidance", type=float, default=1.0, help="class guidance scale (1: off)")
     p.add_argument("--guidance-classes", type=int, nargs="+",
                    help="L3: legend classes whose windows get --guidance; other windows none (default: all)")
@@ -861,7 +877,7 @@ def main(argv=None) -> int:
                      "count": len(cascade.bands(n4, args.l3_band_m // 4, args.l3_halo_m // 4)),
                      "windows": progress.get("l3_windows", {})},
         "class_id": src.classes if isinstance(src.classes, int) else None, "steps": args.steps,
-        "guidance": args.guidance, "guidance_classes": args.guidance_classes,
+        "guidance": args.guidance, "guidance_classes": args.guidance_classes, "l3_forms": l3_forms,
         "water": {"model": "hydrology v3", **levels}, "l3_river_clamp": args.l3_river_clamp,
         "river_km2": args.stream_km2, "times": times,
         "runs": _runs(args, ("l1", "l2", "l3")), "collage": _collage_path(args),
