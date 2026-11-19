@@ -1,0 +1,26 @@
+docs/workflows/terrain-cascade.md
+  s_6809b3423bcb54::t_f9db1e00778f9a 87-90
+  s_6809b3423bcb54::t_4d852916488066 423-427
+docs/design-record/fujix-and-export.md
+  s_6809b3423bcb54::t_7ad904aff9f173 183-197
+docs/reports/mountain-smoothness-2026-11-19.md
+  s_6809b3423bcb54::t_c363412965b67d 116-119
+  s_6809b3423bcb54::t_923e4baa333d61 1-62,77-115
+  s_6809b3423bcb54::t_a4e235c082a2ee 63-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c2cea8a28217e7d3666ab200b165f08a06b959b3",
+  "prompts": {},
+  "sessions": {
+    "s_6809b3423bcb54": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c54368f8-0d08-44b9-b1d5-6886b4bee71f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alexander Verbeek <sanderman@gmail.com>"
+    }
+  }
+}
