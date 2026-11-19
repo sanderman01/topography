@@ -1,0 +1,50 @@
+training/src/topography_training/diffusion/cascade_l4.py
+  s_6809b3423bcb54::t_bf1bcc32adb6e2 161-163
+  s_6809b3423bcb54::t_a6a916abd730b8 314,318-319
+  s_6809b3423bcb54::t_37f7bc4ec4fea9 258
+  s_6809b3423bcb54::t_14b795720ab878 224-225
+training/src/topography_training/diffusion/cascade_chain.py
+  s_6809b3423bcb54::t_78cb5bbed75cb2 130-132,134-135,142,145-146
+  s_6809b3423bcb54::t_97618e32ba79d4 434
+  s_6809b3423bcb54::t_543daf948ce5a5 125-129
+  s_6809b3423bcb54::t_aacd7552b9452c 620-622
+  s_6809b3423bcb54::t_3ac2d530897d06 880
+  s_6809b3423bcb54::t_25ac4169cf9ed2 144
+  s_6809b3423bcb54::t_67ccefa1f403ad 483
+  s_6809b3423bcb54::t_559e5191bc689b 86-88,94-95
+  s_6809b3423bcb54::t_4f0f4677160fa9 382,426,482
+  s_6809b3423bcb54::t_cc48e10e516d28 389
+  s_6809b3423bcb54::t_b6c5b724452b45 527-528
+training/src/topography_training/diffusion/forms.py
+  s_6809b3423bcb54::t_6a86f277c2188b 200,207,209,218-223
+  s_6809b3423bcb54::t_9192d2a49edd18 7-11
+  s_6809b3423bcb54::t_41ce64ce3f28d2 184,186-191
+  s_6809b3423bcb54::t_2cbdbf092589b5 125-163,165-166,169-171
+  s_6809b3423bcb54::t_fd62aa0d29d967 38-58
+training/src/topography_training/diffusion/class_gates.py
+  s_6809b3423bcb54::t_a079be13ff57f7 298-300
+  s_6809b3423bcb54::t_5818c2d23d2be8 336-337
+  s_6809b3423bcb54::t_6713c371ef46e6 178-179,230,386,411,463
+  s_6809b3423bcb54::t_1d1a2c68a58cc4 212-213
+  s_6809b3423bcb54::t_5c68c8638e1026 160-162,171
+  s_6809b3423bcb54::t_f2378c62c250fc 429-442
+  s_6809b3423bcb54::t_e8da81d7c93d34 139-140,142-143,150-151
+  s_6809b3423bcb54::t_f56653e2a2ef2e 384-385
+  s_6809b3423bcb54::t_e3730678493677 476
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "279f6cd765b4b0dfde2c832237fc6b64b4527d5b",
+  "prompts": {},
+  "sessions": {
+    "s_6809b3423bcb54": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c54368f8-0d08-44b9-b1d5-6886b4bee71f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alexander Verbeek <sanderman@gmail.com>"
+    }
+  }
+}
