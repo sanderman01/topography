@@ -1,0 +1,35 @@
+docs/design-record/sources-and-models.md
+  s_81a4c75ac49f8f::t_c44f01b516b3bf 1-238
+docs/workflows/terrain-cascade.md
+  s_81a4c75ac49f8f::t_d7a58e06df93f7 90-110
+  s_81a4c75ac49f8f::t_772b4dc7201bfa 635-636
+  s_81a4c75ac49f8f::t_1c6c513e5f5b54 3,76,195,665-667,767,924,926
+  s_81a4c75ac49f8f::t_8429a6e48a5f15 1157-1171
+  s_81a4c75ac49f8f::t_80443abc200faf 54
+docs/design-record/hydrology.md
+  s_81a4c75ac49f8f::t_c44f01b516b3bf 1-201
+docs/design-record/owner-rulings.md
+  s_81a4c75ac49f8f::t_c44f01b516b3bf 1-126,128-131
+  s_81a4c75ac49f8f::t_4317a73d763364 127
+docs/design-record/fujix-and-export.md
+  s_81a4c75ac49f8f::t_c44f01b516b3bf 1-72,74-144,146-182
+  s_81a4c75ac49f8f::t_4317a73d763364 73,145
+docs/design-record/design-record.md
+  s_81a4c75ac49f8f::t_cc99bb3adf20da 3-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4df986e9f0059bf698600069722fcf4ce6414734",
+  "prompts": {},
+  "sessions": {
+    "s_81a4c75ac49f8f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fe130084-e64a-462a-be46-c15ff42cc6a4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alexander Verbeek <sanderman@gmail.com>"
+    }
+  }
+}
